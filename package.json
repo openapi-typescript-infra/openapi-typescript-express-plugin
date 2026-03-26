@@ -1,0 +1,83 @@
+{
+  "name": "openapi-typescript-express-plugin",
+  "version": "0.0.0-development",
+  "description": "Generate Express handler types from OpenAPI schemas, powered by openapi-typescript",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "yarn@3.8.7",
+  "bin": "./build/cli.js",
+  "exports": {
+    ".": {
+      "import": "./build/index.js",
+      "types": "./build/index.d.ts"
+    }
+  },
+  "config": {
+    "cpconfig": "@openapi-typescript-infra/cpconfig"
+  },
+  "files": [
+    "build",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "vitest",
+    "lint": "eslint .",
+    "build": "tsc -p tsconfig.build.json",
+    "watch": "tsc -p tsconfig.json -w --preserveWatchOutput",
+    "clean": "npx rimraf ./build",
+    "prepublishOnly": "yarn build",
+    "postinstall": "cpconfig"
+  },
+  "dependencies": {
+    "openapi-typescript": "^7.6.1",
+    "yaml": "^2.7.1",
+    "yargs-parser": "^21.1.1"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^20.4.2",
+    "@commitlint/config-conventional": "^20.4.2",
+    "@openapi-typescript-infra/cpconfig": "^1.1.0",
+    "@semantic-release/exec": "^7.0.3",
+    "@semantic-release/github": "^12.0.6",
+    "@semantic-release/npm": "^12.0.1",
+    "@types/node": "^22.15.0",
+    "@types/yargs-parser": "^21.0.3",
+    "cpconfig": "^1.4.4",
+    "eslint": "^9.39.3",
+    "prettier": "^3.8.1",
+    "semantic-release": "^24.2.5",
+    "typescript": "^5.9.3",
+    "vitest": "^4.0.18"
+  },
+  "release": {
+    "branches": [
+      "main"
+    ],
+    "plugins": [
+      "@semantic-release/commit-analyzer",
+      "@semantic-release/release-notes-generator",
+      [
+        "@semantic-release/exec",
+        {
+          "publishCmd": "yarn dlx pinst --disable"
+        }
+      ],
+      "@semantic-release/npm",
+      "@semantic-release/github"
+    ]
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/openapi-typescript-infra/openapi-typescript-express.git"
+  },
+  "license": "MIT",
+  "keywords": [
+    "openapi",
+    "typescript",
+    "express",
+    "codegen",
+    "openapi-typescript"
+  ]
+}

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
-import { writeFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { dirname, resolve } from 'node:path';
 
 import parser from 'yargs-parser';
 
@@ -60,6 +60,7 @@ async function main() {
 
   if (args.output) {
     const outPath = resolve(String(args.output));
+    await mkdir(dirname(outPath), { recursive: true });
     await writeFile(outPath, output, 'utf-8');
     console.info(`Written to ${outPath}`);
   } else {

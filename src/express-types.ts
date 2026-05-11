@@ -101,10 +101,20 @@ function getRequestBody(
     return 'never';
   }
   const resolved = isRef(body) ? resolveRef<RequestBody>(spec, body.$ref) : body;
-  if (resolved?.required) {
-    return `operations["${operationId}"]["requestBody"]["content"]["application/json"]`;
+  const contentTypes = resolved?.content ? Object.keys(resolved.content) : [];
+  if (contentTypes.length === 0) {
+    return 'never';
   }
-  return `Required<operations["${operationId}"]>["requestBody"]["content"]["application/json"] | void`;
+  if (resolved?.required) {
+    const types = contentTypes.map(
+      (ct) => `operations["${operationId}"]["requestBody"]["content"]["${ct}"]`,
+    );
+    return types.join(' | ');
+  }
+  const types = contentTypes.map(
+    (ct) => `Required<operations["${operationId}"]>["requestBody"]["content"]["${ct}"]`,
+  );
+  return `${types.join(' | ')} | void`;
 }
 
 function getRequestType(spec: OpenAPISpec, operation: Operation, pathItem: PathItem): string {

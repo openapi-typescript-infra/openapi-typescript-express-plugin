@@ -139,6 +139,67 @@ describe('generateExpressTypes', () => {
     );
   });
 
+  it('uses declared content type for non-JSON request body', () => {
+    const spec = {
+      paths: {
+        '/calls/inbound': {
+          post: {
+            operationId: 'inboundCall',
+            requestBody: {
+              content: { 'application/x-www-form-urlencoded': { schema: {} } },
+            },
+            responses: { '200': {} },
+          },
+        },
+      },
+    };
+    const result = generateExpressTypes(spec);
+    expect(result).toContain(
+      'requestBody: Required<operations["inboundCall"]>["requestBody"]["content"]["application/x-www-form-urlencoded"] | void',
+    );
+    expect(result).not.toContain('"application/json"');
+  });
+
+  it('unions all declared request body content types', () => {
+    const spec = {
+      paths: {
+        '/upload': {
+          post: {
+            operationId: 'upload',
+            requestBody: {
+              required: true,
+              content: {
+                'application/json': { schema: {} },
+                'multipart/form-data': { schema: {} },
+              },
+            },
+            responses: { '200': {} },
+          },
+        },
+      },
+    };
+    const result = generateExpressTypes(spec);
+    expect(result).toContain(
+      'requestBody: operations["upload"]["requestBody"]["content"]["application/json"] | operations["upload"]["requestBody"]["content"]["multipart/form-data"]',
+    );
+  });
+
+  it('treats requestBody with no content as never', () => {
+    const spec = {
+      paths: {
+        '/ping': {
+          post: {
+            operationId: 'ping',
+            requestBody: { required: true },
+            responses: { '200': {} },
+          },
+        },
+      },
+    };
+    const result = generateExpressTypes(spec);
+    expect(result).toContain('requestBody: never;');
+  });
+
   it('handles no request body', () => {
     const spec = {
       paths: {
